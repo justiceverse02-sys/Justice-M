@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useAuth, formatApiErrorDetail } from "@/context/AuthContext";
-import { Logo } from "@/components/Logo";
+import { Mark } from "@/components/AppShell";
 
 const SCALES =
   "https://static.prod-images.emergentagent.com/jobs/e8e2ab20-531a-4e8a-8ea0-d87bf94da2cc/images/2f2c3901146e2ffea21b042f8e1456842b00baefafd44feb9222ea03bdb7e4d9.png";
@@ -40,10 +40,10 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-[90vh] grid lg:grid-cols-2" data-testid="register-page">
+    <div className="min-h-full grid lg:grid-cols-2" data-testid="register-page">
       <div className="hidden lg:flex relative items-center justify-center overflow-hidden border-r border-white/5">
         <div className="absolute inset-0 bg-cover bg-center opacity-30" style={{ backgroundImage: `url(${SCALES})` }} />
-        <div className="absolute inset-0 bg-[#0A0A0A]/60 gold-glow" />
+        <div className="absolute inset-0 bg-[#1E1D1B]/60 gold-glow" />
         <div className="relative px-12 max-w-md">
           <h2 className="font-serif text-5xl font-light text-[#FFFFF0] leading-tight">
             Join India's premier <span className="gold-text italic">legal AI</span> workspace.
@@ -52,19 +52,19 @@ export default function Register() {
         </div>
       </div>
 
-      <div className="flex items-center justify-center px-5 sm:px-8 py-16">
+      <div className="flex items-center justify-center px-5 sm:px-8 py-10">
         <div className="w-full max-w-sm">
-          <Logo size="sm" />
-          <h1 className="font-serif text-4xl text-[#FFFFF0] mt-10">Create account</h1>
+          <Mark className="w-11 h-11" />
+          <h1 className="font-serif text-[34px] text-[var(--jv-text)] mt-6">Create account</h1>
           <p className="text-zinc-500 mt-2">Begin your free membership.</p>
 
           {error && <div className="mt-6 text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3" data-testid="register-error">{error}</div>}
 
           <form onSubmit={submit} className="space-y-4 mt-8">
-            <input value={name} onChange={(e) => setName(e.target.value)} required data-testid="register-name" placeholder="Full name" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-[#D4AF37]/40 text-[#FFFFF0]" />
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required data-testid="register-email" placeholder="Email" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-[#D4AF37]/40 text-[#FFFFF0]" />
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} data-testid="register-password" placeholder="Password (min 6 chars)" className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-[#D4AF37]/40 text-[#FFFFF0]" />
-            <button type="submit" disabled={loading} data-testid="register-submit-btn" className="w-full rounded-full bg-[#FFFFF0] text-black hover:bg-[#E5E5D8] disabled:opacity-50 px-6 py-3.5 text-sm font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2">
+            <input value={name} onChange={(e) => setName(e.target.value)} required data-testid="register-name" placeholder="Full name" className="w-full bg-[var(--jv-surface)] border border-[var(--jv-line)] rounded-2xl px-4 py-3.5 text-[16px] outline-none focus:border-[#D4AF37]/40 text-[#FFFFF0]" />
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required data-testid="register-email" placeholder="Email" className="w-full bg-[var(--jv-surface)] border border-[var(--jv-line)] rounded-2xl px-4 py-3.5 text-[16px] outline-none focus:border-[#D4AF37]/40 text-[#FFFFF0]" />
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} data-testid="register-password" placeholder="Password (min 6 chars)" className="w-full bg-[var(--jv-surface)] border border-[var(--jv-line)] rounded-2xl px-4 py-3.5 text-[16px] outline-none focus:border-[#D4AF37]/40 text-[#FFFFF0]" />
+            <button type="submit" disabled={loading} data-testid="register-submit-btn" className="w-full rounded-full bg-[#EEEBE3] text-[#1E1D1B] hover:bg-white disabled:opacity-50 px-6 py-3.5 text-[15px] font-semibold transition-all flex items-center justify-center gap-2">
               {loading && <Loader2 className="w-4 h-4 animate-spin" />} Create Account
             </button>
           </form>
@@ -75,7 +75,7 @@ export default function Register() {
             <div className="flex-1 h-px bg-white/10" />
           </div>
 
-          <button onClick={googleLogin} data-testid="google-register-btn" className="w-full rounded-full bg-white/5 border border-white/15 text-[#FFFFF0] hover:bg-white/10 px-6 py-3.5 text-sm font-semibold transition-all flex items-center justify-center gap-3">
+          <button onClick={googleLogin} data-testid="google-register-btn" className="w-full rounded-full bg-white/5 border border-white/15 text-[#FFFFF0] hover:bg-white/10 px-6 py-3.5 text-[15px] font-medium transition-all flex items-center justify-center gap-3">
             <GoogleIcon /> Continue with Google
           </button>
 

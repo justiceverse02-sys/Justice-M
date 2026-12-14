@@ -6,11 +6,11 @@
 
 @layer base {
     :root {
-        --background: 0 0% 4%;
+        --background: 40 5% 11%;
         --foreground: 60 100% 97%;
-        --card: 0 0% 7%;
+        --card: 45 5% 14%;
         --card-foreground: 60 100% 97%;
-        --popover: 0 0% 6%;
+        --popover: 45 5% 15%;
         --popover-foreground: 60 100% 97%;
         --primary: 60 100% 97%;
         --primary-foreground: 0 0% 4%;
@@ -22,7 +22,7 @@
         --accent-foreground: 0 0% 4%;
         --destructive: 0 72% 51%;
         --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 18%;
+        --border: 40 4% 22%;
         --input: 0 0% 16%;
         --ring: 46 65% 52%;
         --radius: 1rem;
@@ -39,7 +39,7 @@ html {
 
 body {
     margin: 0;
-    background-color: #0A0A0A;
+    background-color: #1E1D1B;
     color: #FFFFF0;
     font-family: 'Manrope', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -56,7 +56,7 @@ body {
 
 ::selection {
     background: #D4AF37;
-    color: #0A0A0A;
+    color: #1E1D1B;
 }
 
 /* Custom scrollbar */
@@ -65,7 +65,7 @@ body {
     height: 10px;
 }
 ::-webkit-scrollbar-track {
-    background: #0A0A0A;
+    background: #1E1D1B;
 }
 ::-webkit-scrollbar-thumb {
     background: #2a2a2a;
@@ -77,11 +77,9 @@ body {
 
 /* Glass card */
 .glass-card {
-    background: rgba(255, 255, 255, 0.025);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+    background: #262522;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 .glass-card:hover {
     border-color: rgba(212, 175, 55, 0.35);
@@ -139,3 +137,50 @@ body {
         display: contents !important;
     }
 }
+
+/* ---------- App shell (chat-first, mobile-app style) ---------- */
+:root {
+    --jv-bg: #1E1D1B;
+    --jv-surface: #262522;
+    --jv-surface-2: #302F2B;
+    --jv-line: rgba(255, 255, 255, 0.08);
+    --jv-text: #EEEBE3;
+    --jv-muted: #9C978C;
+    --jv-gold: #D4AF37;
+}
+
+html, body, #root { height: 100%; }
+body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+
+.app-height { height: 100vh; height: 100dvh; }
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.thin-scroll::-webkit-scrollbar { width: 6px; }
+.thin-scroll::-webkit-scrollbar-track { background: transparent; }
+.thin-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 6px; }
+.thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+@keyframes jvPulse { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
+.jv-thinking { animation: jvPulse 1.4s ease-in-out infinite; }
+
+@keyframes jvIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.jv-in { animation: jvIn .25s ease-out both; }
+
+/* Rendered AI answers */
+.jv-prose { color: var(--jv-text); font-size: 15.5px; line-height: 1.7; }
+.jv-prose > * + * { margin-top: .8em; }
+.jv-prose h1, .jv-prose h2, .jv-prose h3 { font-weight: 600; line-height: 1.35; margin-top: 1.2em; }
+.jv-prose h1 { font-size: 1.25em; } .jv-prose h2 { font-size: 1.15em; } .jv-prose h3 { font-size: 1.05em; }
+.jv-prose ul, .jv-prose ol { padding-left: 1.35em; }
+.jv-prose ul { list-style: disc; } .jv-prose ol { list-style: decimal; }
+.jv-prose li + li { margin-top: .3em; }
+.jv-prose li::marker { color: var(--jv-muted); }
+.jv-prose strong { font-weight: 600; color: #fff; }
+.jv-prose code { font-family: 'Space Mono', monospace; font-size: .85em; background: rgba(255,255,255,.07); padding: .1em .35em; border-radius: 5px; }
+.jv-prose pre { background: #161513; border: 1px solid var(--jv-line); border-radius: 12px; padding: 12px 14px; overflow-x: auto; }
+.jv-prose pre code { background: none; padding: 0; }
+.jv-prose blockquote { border-left: 3px solid rgba(212,175,55,.5); padding-left: 1em; color: #CFCBC2; }
+.jv-prose hr { border: 0; border-top: 1px solid var(--jv-line); }

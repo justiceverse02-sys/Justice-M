@@ -4,6 +4,7 @@ import { Check, Loader2 } from "lucide-react";
 import api, { formatApiErrorDetail } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "@/components/ui/sonner";
+import { Page, PageHeader, Card, Tag, primaryBtn, secondaryBtn } from "@/components/AppUI";
 
 const ORDER = ["free", "student", "advocate", "lawfirm"];
 
@@ -78,40 +79,34 @@ export default function Pricing() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-16" data-testid="pricing-page">
-      <div className="text-center max-w-2xl mx-auto">
-        <span className="font-mono text-xs uppercase tracking-[0.25em] text-[#D4AF37]">Membership</span>
-        <h1 className="font-serif text-4xl sm:text-6xl font-light text-[#FFFFF0] mt-4">Choose your chamber</h1>
-        <p className="text-zinc-400 mt-5">Transparent pricing for students, advocates and firms. Cancel anytime.</p>
-      </div>
+    <Page className="lg:max-w-5xl" data-testid="pricing-page">
+      <PageHeader title="Choose your plan" subtitle="Simple monthly pricing for students, advocates and firms. Cancel anytime." />
 
-      <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-5 mt-16">
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
         {ORDER.filter((k) => plans[k]).map((key) => {
           const p = plans[key];
           const featured = key === "advocate";
           const current = user?.plan === key;
           return (
-            <div
+            <Card
               key={key}
               data-testid={`plan-card-${key}`}
-              className={`glass-card rounded-3xl p-8 flex flex-col relative ${featured ? "border-[#D4AF37]/50 shadow-[0_0_40px_rgba(212,175,55,0.12)]" : ""}`}
+              className={`p-5 flex flex-col ${featured ? "border-[#D4AF37]/50" : ""}`}
             >
-              {featured && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 font-mono text-[10px] uppercase tracking-[0.2em] bg-[#D4AF37] text-black px-4 py-1 rounded-full">
-                  Most Popular
-                </span>
-              )}
-              <h3 className="font-serif text-3xl text-[#FFFFF0]">{p.name}</h3>
-              <p className="text-sm text-zinc-500 mt-2 min-h-[40px]">{p.tagline}</p>
-              <div className="mt-6 flex items-end gap-1">
-                <span className="font-serif text-5xl text-[#FFFFF0]">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[17px] font-semibold">{p.name}</h3>
+                {current ? <Tag>Current</Tag> : featured ? <Tag gold>Popular</Tag> : null}
+              </div>
+              <p className="text-[13.5px] text-[var(--jv-muted)] mt-1">{p.tagline}</p>
+              <div className="mt-4 flex items-baseline gap-1">
+                <span className="font-serif text-[38px] leading-none">
                   {p.amount === 0 ? "₹0" : `₹${(p.amount / 100).toLocaleString("en-IN")}`}
                 </span>
-                {p.amount > 0 && <span className="text-zinc-500 text-sm mb-2">/ month</span>}
+                {p.amount > 0 && <span className="text-[13px] text-[var(--jv-muted)]">/ month</span>}
               </div>
-              <ul className="space-y-3 mt-8 flex-1">
+              <ul className="space-y-2 mt-4 flex-1">
                 {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-3 text-sm text-zinc-300">
+                  <li key={f} className="flex items-start gap-2.5 text-[14px] text-[#CFCBC2]">
                     <Check className="w-4 h-4 text-[#D4AF37] mt-0.5 shrink-0" /> {f}
                   </li>
                 ))}
@@ -120,20 +115,16 @@ export default function Pricing() {
                 onClick={() => subscribe(key)}
                 disabled={busy === key || current}
                 data-testid={`subscribe-btn-${key}`}
-                className={`mt-8 rounded-full px-6 py-3 text-sm font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
-                  featured ? "bg-[#FFFFF0] text-black hover:bg-[#E5E5D8]" : "bg-white/5 border border-white/15 text-[#FFFFF0] hover:bg-white/10"
-                } disabled:opacity-50`}
+                className={`mt-5 w-full ${featured ? primaryBtn : secondaryBtn}`}
               >
                 {busy === key && <Loader2 className="w-4 h-4 animate-spin" />}
-                {current ? "Current Plan" : key === "free" ? "Get Started" : "Subscribe"}
+                {current ? "Current plan" : key === "free" ? "Get started" : `Choose ${p.name}`}
               </button>
-            </div>
+            </Card>
           );
         })}
       </div>
-      <p className="text-center font-mono text-xs text-zinc-600 mt-10">
-        Payments secured by Razorpay · Test mode
-      </p>
-    </div>
+      <p className="text-center text-[12px] text-[#7D7970] mt-6">Payments secured by Razorpay</p>
+    </Page>
   );
 }

@@ -2,7 +2,7 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 
 const Loader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-[#0A0A0A]">
+  <div className="min-h-screen flex items-center justify-center bg-[#1E1D1B]">
     <div className="w-10 h-10 rounded-full border-2 border-[#D4AF37] border-t-transparent animate-spin" />
   </div>
 );

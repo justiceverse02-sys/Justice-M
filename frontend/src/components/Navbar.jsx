@@ -27,7 +27,7 @@ export const Navbar = () => {
 
   return (
     <header
-      className="fixed top-0 inset-x-0 z-50 border-b border-white/5 bg-[#0A0A0A]/80 backdrop-blur-xl"
+      className="fixed top-0 inset-x-0 z-50 border-b border-white/5 bg-[#1E1D1B]/80 backdrop-blur-xl"
       data-testid="navbar"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
@@ -108,7 +108,7 @@ export const Navbar = () => {
       </div>
 
       {open && (
-        <div className="xl:hidden border-t border-white/5 bg-[#0A0A0A] px-5 py-6 space-y-5" data-testid="mobile-menu">
+        <div className="xl:hidden border-t border-white/5 bg-[#1E1D1B] px-5 py-6 space-y-5" data-testid="mobile-menu">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.to}

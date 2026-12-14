@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { BookMarked, Briefcase, MessageSquare, Crown, Trash2, Sparkles, Search } from "lucide-react";
+import { BookMarked, Briefcase, MessageSquare, Crown, Trash2, ChevronRight } from "lucide-react";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "@/components/ui/sonner";
+import { Page, Card, Tag, SectionTitle, primaryBtn } from "@/components/AppUI";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -31,99 +32,93 @@ export default function Dashboard() {
 
   const planLabel = { free: "Free", student: "Student", advocate: "Advocate", lawfirm: "Law Firm" };
 
-  return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12" data-testid="dashboard-page">
-      {/* Header */}
-      <div className="glass-card rounded-3xl p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div className="flex items-center gap-5">
-          <div className="w-16 h-16 rounded-full bg-[#FFFFF0] text-black flex items-center justify-center font-serif text-2xl font-bold">
-            {user?.name?.[0]?.toUpperCase() || "U"}
-          </div>
-          <div>
-            <h1 className="font-serif text-3xl text-[#FFFFF0]">{user?.name}</h1>
-            <p className="text-zinc-500 text-sm">{user?.email}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.15em] border border-[#D4AF37]/40 text-[#D4AF37] px-4 py-2 rounded-full">
-            <Crown className="w-4 h-4" /> {planLabel[user?.plan] || "Free"} Plan
-          </span>
-          {user?.plan === "free" && (
-            <Link to="/pricing" data-testid="upgrade-link" className="rounded-full bg-[#FFFFF0] text-black hover:bg-[#E5E5D8] px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all">
-              Upgrade
-            </Link>
-          )}
-        </div>
-      </div>
-
-      {/* Quick actions */}
-      <div className="grid sm:grid-cols-3 gap-5 mt-6">
-        <Link to="/justicebot" className="glass-card rounded-2xl p-6 hover:-translate-y-1 transition-all" data-testid="quick-justicebot">
-          <Sparkles className="w-7 h-7 text-[#D4AF37]" />
-          <h3 className="font-serif text-xl text-[#FFFFF0] mt-4">Ask JusticeBot</h3>
-          <p className="text-sm text-zinc-500 mt-1">AI legal research</p>
-        </Link>
-        <Link to="/database" className="glass-card rounded-2xl p-6 hover:-translate-y-1 transition-all" data-testid="quick-database">
-          <Search className="w-7 h-7 text-[#D4AF37]" />
-          <h3 className="font-serif text-xl text-[#FFFFF0] mt-4">Search Database</h3>
-          <p className="text-sm text-zinc-500 mt-1">Judgments & statutes</p>
-        </Link>
-        <Link to="/careers" className="glass-card rounded-2xl p-6 hover:-translate-y-1 transition-all" data-testid="quick-careers">
-          <Briefcase className="w-7 h-7 text-[#D4AF37]" />
-          <h3 className="font-serif text-xl text-[#FFFFF0] mt-4">Browse Careers</h3>
-          <p className="text-sm text-zinc-500 mt-1">Internships & jobs</p>
-        </Link>
-      </div>
-
-      {/* Grid: saved + applications + chats */}
-      <div className="grid lg:grid-cols-2 gap-6 mt-6">
-        <section className="glass-card rounded-2xl p-7">
-          <h2 className="font-serif text-2xl text-[#FFFFF0] flex items-center gap-3"><BookMarked className="w-5 h-5 text-[#D4AF37]" /> Saved Library</h2>
-          <div className="mt-5 space-y-3">
-            {saved.length === 0 ? (
-              <p className="text-sm text-zinc-600 font-mono">No saved items yet.</p>
-            ) : (
-              saved.map((s) => (
-                <div key={s.id} className="flex items-center justify-between bg-white/[0.02] border border-white/5 rounded-xl px-4 py-3" data-testid="saved-item">
-                  <span className="text-sm text-zinc-300 truncate pr-3">{s.title}</span>
-                  <button onClick={() => removeSaved(s.id)} className="text-zinc-500 hover:text-red-400 shrink-0"><Trash2 className="w-4 h-4" /></button>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-
-        <section className="glass-card rounded-2xl p-7">
-          <h2 className="font-serif text-2xl text-[#FFFFF0] flex items-center gap-3"><Briefcase className="w-5 h-5 text-[#D4AF37]" /> My Applications</h2>
-          <div className="mt-5 space-y-3">
-            {apps.length === 0 ? (
-              <p className="text-sm text-zinc-600 font-mono">No applications submitted.</p>
-            ) : (
-              apps.map((a) => (
-                <div key={a.id} className="flex items-center justify-between bg-white/[0.02] border border-white/5 rounded-xl px-4 py-3" data-testid="application-item">
-                  <span className="text-sm text-zinc-300 truncate pr-3">{a.vacancy_title}</span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#D4AF37] shrink-0">{a.status}</span>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-
-        <section className="glass-card rounded-2xl p-7 lg:col-span-2">
-          <h2 className="font-serif text-2xl text-[#FFFFF0] flex items-center gap-3"><MessageSquare className="w-5 h-5 text-[#D4AF37]" /> Research History</h2>
-          <div className="mt-5 grid sm:grid-cols-2 gap-3">
-            {sessions.length === 0 ? (
-              <p className="text-sm text-zinc-600 font-mono">No JusticeBot conversations yet.</p>
-            ) : (
-              sessions.map((s) => (
-                <div key={s.session_id} className="bg-white/[0.02] border border-white/5 rounded-xl px-4 py-3 text-sm text-zinc-300 truncate" data-testid="chat-session-item">
-                  {s.title}
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-      </div>
+  const Row = ({ children, ...rest }) => (
+    <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-[var(--jv-line)] first:border-t-0" {...rest}>
+      {children}
     </div>
+  );
+
+  return (
+    <Page data-testid="dashboard-page">
+      <div className="flex items-center gap-4">
+        <div className="w-14 h-14 rounded-full bg-[var(--jv-text)] text-[#1E1D1B] flex items-center justify-center text-xl font-semibold shrink-0">
+          {user?.name?.[0]?.toUpperCase() || "U"}
+        </div>
+        <div className="min-w-0">
+          <h1 className="font-serif text-[28px] leading-tight truncate">{user?.name}</h1>
+          <p className="text-[14px] text-[var(--jv-muted)] truncate">{user?.email}</p>
+        </div>
+      </div>
+
+      <Card className="mt-5 p-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Crown className="w-5 h-5 text-[#D4AF37]" />
+          <div>
+            <div className="text-[15px] font-medium">{planLabel[user?.plan] || "Free"} plan</div>
+            <div className="text-[13px] text-[var(--jv-muted)]">
+              {user?.plan === "free" || !user?.plan ? "Upgrade for unlimited research and drafting" : "Thank you for subscribing"}
+            </div>
+          </div>
+        </div>
+        {(user?.plan === "free" || !user?.plan) && (
+          <Link to="/pricing" data-testid="upgrade-link" className={`${primaryBtn} h-9 px-4 shrink-0`}>
+            Upgrade
+          </Link>
+        )}
+      </Card>
+
+      <SectionTitle icon={MessageSquare}>Recent chats</SectionTitle>
+      <Card>
+        {sessions.length === 0 ? (
+          <Row><span className="text-[14px] text-[var(--jv-muted)]">No conversations yet.</span></Row>
+        ) : (
+          sessions.slice(0, 8).map((s) => (
+            <Link
+              key={s.session_id}
+              to={`/justicebot?c=${encodeURIComponent(s.session_id)}`}
+              className="flex items-center justify-between gap-3 px-4 py-3 border-t border-[var(--jv-line)] first:border-t-0 hover:bg-white/[0.03]"
+              data-testid="chat-session-item"
+            >
+              <span className="text-[14.5px] truncate">{s.title}</span>
+              <ChevronRight className="w-4 h-4 text-[var(--jv-muted)] shrink-0" />
+            </Link>
+          ))
+        )}
+      </Card>
+
+      <SectionTitle icon={BookMarked}>Saved library</SectionTitle>
+      <Card>
+        {saved.length === 0 ? (
+          <Row><span className="text-[14px] text-[var(--jv-muted)]">Nothing saved yet. Save cases from Cases &amp; Interpretation.</span></Row>
+        ) : (
+          saved.map((s) => (
+            <Row key={s.id} data-testid="saved-item">
+              <span className="text-[14.5px] truncate">{s.title}</span>
+              <button
+                onClick={() => removeSaved(s.id)}
+                aria-label="Remove"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--jv-muted)] hover:text-red-300 hover:bg-white/5 shrink-0"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </Row>
+          ))
+        )}
+      </Card>
+
+      <SectionTitle icon={Briefcase}>My applications</SectionTitle>
+      <Card>
+        {apps.length === 0 ? (
+          <Row><span className="text-[14px] text-[var(--jv-muted)]">No applications yet.</span></Row>
+        ) : (
+          apps.map((a) => (
+            <Row key={a.id} data-testid="application-item">
+              <span className="text-[14.5px] truncate">{a.vacancy_title}</span>
+              <Tag gold>{a.status}</Tag>
+            </Row>
+          ))
+        )}
+      </Card>
+    </Page>
   );
 }

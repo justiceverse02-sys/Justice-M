@@ -34,7 +34,7 @@ export const AuthCallback = () => {
   }, [navigate, setUser]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#0A0A0A]" data-testid="auth-callback">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#1E1D1B]" data-testid="auth-callback">
       <div className="w-12 h-12 rounded-full border-2 border-[#D4AF37] border-t-transparent animate-spin" />
       <p className="mt-6 font-mono text-xs uppercase tracking-[0.25em] text-zinc-500">
         Establishing secure session…
