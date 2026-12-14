@@ -7,7 +7,7 @@ from typing import Optional, List
 
 from db import db
 from auth import get_current_user, get_optional_user
-from ai import justicebot_reply, draft_reply, DISCLAIMER
+from ai import justicebot_reply, draft_reply, translate_reply, DISCLAIMER, LANGUAGES
 
 ai_router = APIRouter(prefix="/api", tags=["justicebot"])
 
@@ -94,6 +94,39 @@ async def generate_draft(body: DraftReq, user=Depends(get_optional_user)):
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"AI service error: {e}")
     return {"draft": text, "disclaimer": DISCLAIMER}
+
+
+# ---------- VerseTranslate: legal translation ----------
+MAX_TRANSLATE_CHARS = 20000
+
+
+class TranslateReq(BaseModel):
+    text: str
+    target_language: str
+    source_language: str = "auto"
+
+
+@ai_router.post("/translate")
+async def translate(body: TranslateReq, user=Depends(get_optional_user)):
+    if not user:
+        raise HTTPException(status_code=401, detail="Please sign in to use translation.")
+    text = body.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Add some text to translate.")
+    if len(text) > MAX_TRANSLATE_CHARS:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Text is too long. Translate up to {MAX_TRANSLATE_CHARS:,} characters at a time.",
+        )
+    if body.target_language not in LANGUAGES:
+        raise HTTPException(status_code=400, detail="Unsupported target language.")
+    if body.source_language not in ("auto", *LANGUAGES):
+        raise HTTPException(status_code=400, detail="Unsupported source language.")
+    try:
+        out = await translate_reply(text, body.target_language, body.source_language)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"AI service error: {e}")
+    return {"translation": out}
 
 
 # ---------- saved items / folders ----------

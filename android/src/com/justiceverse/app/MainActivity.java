@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setTextZoom(100);
-        s.setUserAgentString(s.getUserAgentString() + " median JusticeVerseApp/2.2");
+        s.setUserAgentString(s.getUserAgentString() + " median JusticeVerseApp/2.3");
 
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);

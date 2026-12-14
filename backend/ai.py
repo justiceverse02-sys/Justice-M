@@ -89,3 +89,33 @@ async def draft_reply(draft_type: str, details: str, language: str = "en") -> st
         f"Produce the complete, well-structured {draft_type} now."
     )
     return await chat.send_message(UserMessage(text=prompt))
+
+
+def _translate_system_prompt(target: str, source: str = "auto") -> str:
+    target_name = LANGUAGES.get(target, "English")
+    source_line = (
+        "Detect the source language automatically."
+        if source in (None, "", "auto")
+        else f"The source text is in {LANGUAGES.get(source, source)}."
+    )
+    return f"""You are VerseTranslate, the legal translation engine of JusticeVerse.
+
+Translate the user's text into {target_name}. {source_line}
+
+RULES:
+- Translate faithfully and completely. Do not summarise, explain, add commentary or omit anything.
+- Preserve legal meaning precisely; use the formal legal register customary in Indian courts for {target_name}.
+- Keep section numbers, statute names, case citations, party names, dates, amounts and FIR/case numbers exactly as written.
+- Where a legal term of art has no exact equivalent, keep the original term in brackets after the translation, e.g. "अग्रिम जमानत (anticipatory bail)".
+- Preserve the structure: headings, numbering, paragraphs and line breaks.
+- Output only the translation. Do not add a disclaimer or any preface.
+"""
+
+
+async def translate_reply(text: str, target: str, source: str = "auto") -> str:
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=f"translate_{uuid.uuid4().hex[:12]}",
+        system_message=_translate_system_prompt(target, source),
+    ).with_model("gemini", MODEL)
+    return await chat.send_message(UserMessage(text=text))

@@ -13,6 +13,7 @@ import {
   LogOut,
   ChevronRight,
   X,
+  Languages,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import api from "@/lib/api";
@@ -22,6 +23,7 @@ export const SESSIONS_CHANGED = "jv:sessions-changed";
 const TOOLS = [
   { to: "/justicebot", label: "Chats", icon: MessageCircle },
   { to: "/counsel", label: "Counsel AI", icon: Gavel },
+  { to: "/translate", label: "Translate", icon: Languages },
   { to: "/cases", label: "Cases & Interpretation", icon: Scale },
   { to: "/knowledge-hub", label: "Knowledge Hub", icon: BookOpen },
   { to: "/careers", label: "Careers", icon: Briefcase },
@@ -31,6 +33,7 @@ const TOOLS = [
 const TITLES = {
   "/justicebot": "JusticeVerse AI",
   "/counsel": "Counsel AI",
+  "/translate": "Translate",
   "/cases": "Cases",
   "/database": "Cases",
   "/knowledge-hub": "Knowledge Hub",

@@ -12,6 +12,7 @@ import { AppShell } from "@/components/AppShell";
 import Home from "@/pages/Home";
 import JusticeBot from "@/pages/JusticeBot";
 import CounselAI from "@/pages/CounselAI";
+import Translate from "@/pages/Translate";
 import LegalDatabase from "@/pages/LegalDatabase";
 import KnowledgeHub from "@/pages/KnowledgeHub";
 import Careers from "@/pages/Careers";
@@ -48,6 +49,7 @@ function AppRouter() {
       <Route path="/home" element={<Layout><Home /></Layout>} />
       <Route path="/justicebot" element={<AppShell scroll={false}><JusticeBot key={chatKey} /></AppShell>} />
       <Route path="/counsel" element={<AppShell><CounselAI /></AppShell>} />
+      <Route path="/translate" element={<AppShell><Translate /></AppShell>} />
       <Route path="/cases" element={<AppShell><LegalDatabase /></AppShell>} />
       <Route path="/database" element={<AppShell><LegalDatabase /></AppShell>} />
       <Route path="/knowledge-hub" element={<AppShell><KnowledgeHub /></AppShell>} />
