@@ -50,6 +50,11 @@ export default function CounselAI() {
 
   const copy = () => { navigator.clipboard.writeText(result); toast.success("Copied to clipboard."); };
   const download = () => {
+    // Inside the Android app, hand the draft to the share sheet (save to Files/Drive, WhatsApp, email…).
+    if (window.JVNative?.shareText) {
+      window.JVNative.shareText(`${draftType}.txt`, result);
+      return;
+    }
     const blob = new Blob([result], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

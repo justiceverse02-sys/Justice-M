@@ -1,0 +1,6 @@
+assets/
+gen/
+obj/
+out/
+*.jks
+*.keystore

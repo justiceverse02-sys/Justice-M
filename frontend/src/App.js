@@ -5,6 +5,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { AuthCallback } from "@/components/AuthCallback";
+import { AppAuthHandoff } from "@/components/AppAuthHandoff";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AppShell } from "@/components/AppShell";
 
@@ -34,6 +35,9 @@ const IS_NATIVE_APP = typeof navigator !== "undefined" && /median/i.test(navigat
 
 function AppRouter() {
   const location = useLocation();
+  if (location.pathname === "/app-auth") {
+    return <AppAuthHandoff />;
+  }
   if (location.hash?.includes("session_id=")) {
     return <AuthCallback />;
   }

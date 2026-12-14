@@ -51,6 +51,13 @@ export const AuthProvider = ({ children }) => {
 
   const googleLogin = () => {
     // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+    // In the Android app, Google refuses sign-in inside the app's web view, so sign in
+    // through the phone's browser and hand the session back to the app (see AppAuthHandoff).
+    if (window.JVNative?.openExternal) {
+      const appRedirect = window.location.origin + "/app-auth";
+      window.JVNative.openExternal(`https://auth.emergentagent.com/?redirect=${encodeURIComponent(appRedirect)}`);
+      return;
+    }
     const redirectUrl = window.location.origin + "/dashboard";
     window.location.href = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
   };
