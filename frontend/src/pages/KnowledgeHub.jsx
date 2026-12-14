@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
-import { ArrowRight, BookOpen, X } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import api from "@/lib/api";
+import { Markdown } from "@/lib/markdown";
+import { Page, PageHeader, Chips, Card, Tag, Empty, Sheet } from "@/components/AppUI";
 
 export default function KnowledgeHub() {
   const [articles, setArticles] = useState([]);
@@ -18,96 +20,89 @@ export default function KnowledgeHub() {
   }, [newsFilter]);
 
   const NEWS_FILTERS = ["All", "Supreme Court", "High Court", "Statutes", "Corporate"];
+  const [tab, setTab] = useState("articles");
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12" data-testid="knowledge-hub-page">
-      <span className="font-mono text-xs uppercase tracking-[0.25em] text-[#D4AF37]">Module 06</span>
-      <h1 className="font-serif text-4xl sm:text-5xl font-light text-[#FFFFF0] mt-3">Knowledge Hub</h1>
+    <Page data-testid="knowledge-hub-page">
+      <PageHeader title="Knowledge Hub" subtitle="Legal analysis, explainers and the daily news digest." />
 
-      {/* Articles */}
-      <div className="flex items-end justify-between mt-14 mb-8">
-        <div>
-          <h2 className="font-serif text-3xl sm:text-4xl font-light text-[#FFFFF0]">Articles &amp; Insights Publications</h2>
-          <p className="text-zinc-400 mt-2">Read vetted legal analyses, contract assemblies, and evidentiary dispatches.</p>
-        </div>
-      </div>
-
-      <div className="space-y-5">
-        {articles.map((a) => (
-          <article key={a.id} className="glass-card rounded-2xl p-8" data-testid="article-card">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]">{a.category}</span>
-              <span className="font-mono text-[11px] text-zinc-500">{a.read_time}</span>
-            </div>
-            <h3 className="font-serif text-2xl sm:text-3xl text-[#FFFFF0] mt-4 leading-snug">{a.title}</h3>
-            <p className="text-zinc-400 leading-relaxed mt-3">{a.excerpt}</p>
-            <div className="flex items-center justify-between mt-6 pt-6 border-t border-white/5">
-              <span className="text-sm text-zinc-500">By <span className="text-zinc-300">{a.author}</span></span>
-              <button
-                onClick={() => setActive(a)}
-                data-testid="read-paper-btn"
-                className="flex items-center gap-2 font-semibold text-sm text-[#FFFFF0] hover:text-[#D4AF37] transition-colors"
-              >
-                Read Paper <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </article>
+      <div className="inline-flex p-1 rounded-full bg-[var(--jv-surface)] border border-[var(--jv-line)] mb-4">
+        {[
+          { key: "articles", label: "Articles" },
+          { key: "news", label: "News" },
+        ].map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            data-testid={`hub-tab-${t.key}`}
+            className={`h-8 px-4 rounded-full text-[14px] transition-colors ${
+              tab === t.key ? "bg-[var(--jv-surface-2)] text-white font-medium" : "text-[var(--jv-muted)]"
+            }`}
+          >
+            {t.label}
+          </button>
         ))}
       </div>
 
-      {/* News */}
-      <div className="mt-20">
-        <h2 className="font-serif text-3xl sm:text-4xl font-light text-[#FFFFF0]">Legal News &amp; Daily Digest</h2>
-        <div className="flex flex-wrap gap-2 mt-6 glass-card rounded-full p-2 w-fit">
-          {NEWS_FILTERS.map((f) => (
-            <button
-              key={f}
-              onClick={() => setNewsFilter(f)}
-              data-testid={`news-filter-${f.replace(/\s/g, "-")}`}
-              className={`rounded-full px-5 py-2 text-sm font-medium transition-all ${
-                newsFilter === f ? "bg-[#FFFFF0] text-black" : "text-zinc-400 hover:text-[#FFFFF0]"
-              }`}
+      {tab === "articles" ? (
+        <div className="space-y-3">
+          {articles.length === 0 && <Empty>No articles yet.</Empty>}
+          {articles.map((a) => (
+            <Card
+              as="button"
+              key={a.id}
+              onClick={() => setActive(a)}
+              className="w-full text-left p-4 hover:bg-[var(--jv-surface-2)] transition-colors"
+              data-testid="article-card"
             >
-              {f}
-            </button>
+              <div className="flex items-center justify-between text-[12.5px] text-[var(--jv-muted)]">
+                <Tag gold>{a.category}</Tag>
+                <span>{a.read_time}</span>
+              </div>
+              <h3 className="font-serif text-[22px] leading-snug mt-2.5">{a.title}</h3>
+              <p className="text-[14px] text-[#BDB9AF] leading-relaxed mt-1.5 line-clamp-3">{a.excerpt}</p>
+              <div className="flex items-center justify-between mt-3 text-[13px]">
+                <span className="text-[var(--jv-muted)]">{a.author}</span>
+                <span className="flex items-center gap-1 text-[var(--jv-text)]" data-testid="read-paper-btn">
+                  Read <ChevronRight className="w-4 h-4" />
+                </span>
+              </div>
+            </Card>
           ))}
         </div>
-
-        <div className="grid md:grid-cols-2 gap-5 mt-8">
-          {news.map((n) => (
-            <div key={n.id} className="glass-card rounded-2xl p-8" data-testid="news-card">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] bg-white/5 border border-white/10 text-zinc-300 px-3 py-1 rounded-full">{n.category}</span>
-                <span className="font-mono text-[11px] text-zinc-500">• {n.date}</span>
-              </div>
-              <h3 className="font-serif text-2xl text-[#FFFFF0]">{n.title}</h3>
-              <p className="text-sm text-zinc-400 leading-relaxed mt-3">{n.summary}</p>
-              <div className="mt-5 pt-5 border-t border-white/5">
-                <span className="font-mono text-[11px] text-zinc-500">LEGAL SOURCE: <span className="text-zinc-300">{n.source}</span></span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Article reader */}
-      {active && (
-        <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 sm:p-10 overflow-y-auto" onClick={() => setActive(null)} data-testid="article-modal">
-          <div className="glass-card rounded-3xl max-w-3xl w-full p-8 sm:p-12 my-8" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between gap-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] flex items-center gap-2">
-                <BookOpen className="w-4 h-4" /> {active.category}
-              </span>
-              <button onClick={() => setActive(null)} data-testid="close-article-btn" className="text-zinc-400 hover:text-[#FFFFF0]">
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-            <h2 className="font-serif text-3xl sm:text-4xl text-[#FFFFF0] mt-5 leading-snug">{active.title}</h2>
-            <p className="text-sm text-zinc-500 mt-3">By {active.author} · {active.read_time}</p>
-            <div className="text-zinc-300 leading-relaxed mt-8 whitespace-pre-wrap">{active.content || active.excerpt}</div>
+      ) : (
+        <>
+          <Chips items={NEWS_FILTERS} value={newsFilter} onChange={setNewsFilter} testPrefix="news-filter" />
+          <div className="mt-4 space-y-3">
+            {news.length === 0 && <Empty>No news in this category.</Empty>}
+            {news.map((n) => (
+              <Card key={n.id} className="p-4" data-testid="news-card">
+                <div className="flex items-center gap-2 text-[12.5px] text-[var(--jv-muted)]">
+                  <Tag>{n.category}</Tag>
+                  <span>{n.date}</span>
+                </div>
+                <h3 className="text-[16px] font-semibold leading-snug mt-2.5">{n.title}</h3>
+                <p className="text-[14px] text-[#BDB9AF] leading-relaxed mt-1.5">{n.summary}</p>
+                {n.source && <div className="text-[12.5px] text-[var(--jv-muted)] mt-3">{n.source}</div>}
+              </Card>
+            ))}
           </div>
-        </div>
+        </>
       )}
-    </div>
+
+      <Sheet open={!!active} onClose={() => setActive(null)} title={active?.title} testId="article-modal">
+        {active && (
+          <>
+            <div className="flex items-center gap-2 text-[13px] text-[var(--jv-muted)]">
+              <Tag gold>{active.category}</Tag>
+              <span>
+                {active.author} · {active.read_time}
+              </span>
+            </div>
+            <Markdown className="mt-4" text={active.content || active.excerpt} />
+          </>
+        )}
+      </Sheet>
+    </Page>
   );
 }
