@@ -1,11 +1,12 @@
 import "@/App.css";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/context/AuthContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { AuthCallback } from "@/components/AuthCallback";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { AppShell } from "@/components/AppShell";
 
 import Home from "@/pages/Home";
 import JusticeBot from "@/pages/JusticeBot";
@@ -27,28 +28,34 @@ const Layout = ({ children, hideChrome = false }) => (
   </div>
 );
 
+// Inside the Android/iOS app wrapper (Median adds "median" to the user agent)
+// we open straight into the chat, like a native assistant app.
+const IS_NATIVE_APP = typeof navigator !== "undefined" && /median/i.test(navigator.userAgent);
+
 function AppRouter() {
   const location = useLocation();
   if (location.hash?.includes("session_id=")) {
     return <AuthCallback />;
   }
+  const chatKey = `${location.search}|${location.state?.fresh || ""}`;
   return (
     <Routes>
-      <Route path="/" element={<Layout><Home /></Layout>} />
-      <Route path="/justicebot" element={<Layout><JusticeBot /></Layout>} />
-      <Route path="/counsel" element={<Layout><CounselAI /></Layout>} />
-      <Route path="/cases" element={<Layout><LegalDatabase /></Layout>} />
-      <Route path="/database" element={<Layout><LegalDatabase /></Layout>} />
-      <Route path="/knowledge-hub" element={<Layout><KnowledgeHub /></Layout>} />
-      <Route path="/careers" element={<Layout><Careers /></Layout>} />
-      <Route path="/pricing" element={<Layout><Pricing /></Layout>} />
-      <Route path="/login" element={<Layout><Login /></Layout>} />
-      <Route path="/register" element={<Layout><Register /></Layout>} />
+      <Route path="/" element={IS_NATIVE_APP ? <Navigate to="/justicebot" replace /> : <Layout><Home /></Layout>} />
+      <Route path="/home" element={<Layout><Home /></Layout>} />
+      <Route path="/justicebot" element={<AppShell scroll={false}><JusticeBot key={chatKey} /></AppShell>} />
+      <Route path="/counsel" element={<AppShell><CounselAI /></AppShell>} />
+      <Route path="/cases" element={<AppShell><LegalDatabase /></AppShell>} />
+      <Route path="/database" element={<AppShell><LegalDatabase /></AppShell>} />
+      <Route path="/knowledge-hub" element={<AppShell><KnowledgeHub /></AppShell>} />
+      <Route path="/careers" element={<AppShell><Careers /></AppShell>} />
+      <Route path="/pricing" element={<AppShell><Pricing /></AppShell>} />
+      <Route path="/login" element={<AppShell><Login /></AppShell>} />
+      <Route path="/register" element={<AppShell><Register /></AppShell>} />
       <Route
         path="/dashboard"
         element={
           <ProtectedRoute>
-            <Layout><Dashboard /></Layout>
+            <AppShell><Dashboard /></AppShell>
           </ProtectedRoute>
         }
       />
@@ -56,7 +63,7 @@ function AppRouter() {
         path="/admin"
         element={
           <ProtectedRoute adminOnly>
-            <Layout><AdminDashboard /></Layout>
+            <AppShell><AdminDashboard /></AppShell>
           </ProtectedRoute>
         }
       />
@@ -69,7 +76,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <AppRouter />
-        <Toaster position="top-right" theme="dark" />
+        <Toaster position="top-center" theme="dark" />
       </AuthProvider>
     </BrowserRouter>
   );

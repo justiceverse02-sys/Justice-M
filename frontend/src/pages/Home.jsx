@@ -48,7 +48,7 @@ export default function Home() {
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${HERO_BG})` }}
         />
-        <div className="absolute inset-0 bg-[#0A0A0A]/80" />
+        <div className="absolute inset-0 bg-[#1E1D1B]/80" />
         <div className="absolute inset-0 gold-glow" />
         <div className="relative max-w-7xl mx-auto px-5 sm:px-8 py-28 w-full">
           <motion.div initial="hidden" animate="show" variants={fade} custom={0}>

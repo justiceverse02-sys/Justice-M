@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Scale } from "lucide-react";
 
 export const Footer = () => (
-  <footer className="border-t border-white/5 bg-[#0A0A0A] mt-24" data-testid="footer">
+  <footer className="border-t border-white/5 bg-[#1E1D1B] mt-24" data-testid="footer">
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14">
       <div className="grid md:grid-cols-4 gap-10">
         <div className="md:col-span-2">

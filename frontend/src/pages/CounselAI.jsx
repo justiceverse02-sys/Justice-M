@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Gavel, Loader2, Copy, Download, Sparkles } from "lucide-react";
+import { Loader2, Copy, Download, Sparkles, FileText } from "lucide-react";
 import api, { formatApiErrorDetail } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import { Disclaimer } from "@/components/Disclaimer";
+import { Markdown } from "@/lib/markdown";
+import { Mark } from "@/components/AppShell";
+import { LanguagePill } from "@/pages/JusticeBot";
 import { toast } from "@/components/ui/sonner";
 import { Select, SelectContent, SelectGroup, SelectLabel, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -14,12 +16,6 @@ const DRAFT_GROUPS = [
   { group: "Corporate", items: ["Non-Disclosure Agreement (NDA)", "Shareholder Agreement", "Employment Agreement"] },
 ];
 
-const LANGS = [
-  { code: "en", label: "English" }, { code: "hi", label: "हिन्दी · Hindi" }, { code: "gu", label: "ગુજરાતી · Gujarati" },
-  { code: "mr", label: "मराठी · Marathi" }, { code: "ta", label: "தமிழ் · Tamil" }, { code: "te", label: "తెలుగు · Telugu" },
-  { code: "bn", label: "বাংলা · Bengali" }, { code: "kn", label: "ಕನ್ನಡ · Kannada" }, { code: "pa", label: "ਪੰਜਾਬੀ · Punjabi" },
-  { code: "ml", label: "മലയാളം · Malayalam" }, { code: "ur", label: "اردو · Urdu" },
-];
 
 export default function CounselAI() {
   const [draftType, setDraftType] = useState("Bail Application");
@@ -64,102 +60,88 @@ export default function CounselAI() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-5 sm:px-8 py-12" data-testid="counsel-ai-page">
-      <span className="font-mono text-xs uppercase tracking-[0.25em] text-[#D4AF37] flex items-center gap-2">
-        <Gavel className="w-4 h-4" /> Counsel AI
-      </span>
-      <h1 className="font-serif text-4xl sm:text-5xl font-light text-[#FFFFF0] mt-3">VerseDraft Studio</h1>
-      <p className="text-zinc-400 mt-4 max-w-2xl">
-        Generate professional, ready-to-edit legal drafts — applications, petitions, pleadings and agreements — in seconds.
-      </p>
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-10" data-testid="counsel-ai-page">
+      <div className="flex items-center gap-3">
+        <Mark className="w-10 h-10" />
+        <div>
+          <h1 className="font-serif text-[28px] leading-tight">Draft a legal document</h1>
+          <p className="text-[14px] text-[var(--jv-muted)]">Applications, petitions, pleadings and agreements in seconds.</p>
+        </div>
+      </div>
 
-      <div className="grid lg:grid-cols-2 gap-6 mt-10">
-        {/* Composer */}
-        <div className="glass-card rounded-3xl p-7 space-y-5" data-testid="draft-composer">
-          <div>
-            <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Document Type</label>
-            <Select value={draftType} onValueChange={setDraftType}>
-              <SelectTrigger className="mt-2 bg-white/5 border-white/10 rounded-xl text-sm text-[#FFFFF0]" data-testid="draft-type-trigger">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-[#141414] border-white/10 text-[#FFFFF0] max-h-80">
-                {DRAFT_GROUPS.map((g) => (
-                  <SelectGroup key={g.group}>
-                    <SelectLabel className="text-[#D4AF37] font-mono text-[10px] uppercase tracking-[0.2em]">{g.group}</SelectLabel>
-                    {g.items.map((it) => (
-                      <SelectItem key={it} value={it} className="text-sm focus:bg-white/10 focus:text-[#FFFFF0]">{it}</SelectItem>
-                    ))}
-                  </SelectGroup>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Output Language</label>
-            <Select value={language} onValueChange={setLanguage}>
-              <SelectTrigger className="mt-2 bg-white/5 border-white/10 rounded-xl text-sm text-[#FFFFF0]" data-testid="draft-lang-trigger">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-[#141414] border-white/10 text-[#FFFFF0] max-h-72">
-                {LANGS.map((l) => (
-                  <SelectItem key={l.code} value={l.code} className="text-sm focus:bg-white/10 focus:text-[#FFFFF0]">{l.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Matter Details</label>
-            <textarea
-              value={details}
-              onChange={(e) => setDetails(e.target.value)}
-              data-testid="draft-details"
-              rows={8}
-              placeholder="Describe the parties, facts, court, grounds and any specifics. e.g. 'Anticipatory bail for accused in FIR No. 123/2026 u/s 420 BNS, Sessions Court Delhi…'"
-              className="mt-2 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#D4AF37]/40 text-[#FFFFF0] resize-none"
-            />
-          </div>
-
-          <button
-            onClick={generate}
-            disabled={loading}
-            data-testid="generate-draft-btn"
-            className="w-full rounded-full bg-[#FFFFF0] text-black hover:bg-[#E5E5D8] disabled:opacity-50 px-6 py-3.5 text-sm font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2"
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            {loading ? "Drafting…" : "Generate Draft"}
-          </button>
+      <div className="mt-6 space-y-5" data-testid="draft-composer">
+        <div>
+          <div className="text-[13px] text-[var(--jv-muted)] mb-2">Document type</div>
+          <Select value={draftType} onValueChange={setDraftType}>
+            <SelectTrigger className="h-12 rounded-2xl bg-[var(--jv-surface)] border-[var(--jv-line)] text-[15px] text-[var(--jv-text)] focus:ring-0 focus:ring-offset-0" data-testid="draft-type-trigger">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-[#2A2926] border-[var(--jv-line)] text-[var(--jv-text)] rounded-xl max-h-80">
+              {DRAFT_GROUPS.map((g) => (
+                <SelectGroup key={g.group}>
+                  <SelectLabel className="text-[var(--jv-muted)] text-xs font-medium">{g.group}</SelectLabel>
+                  {g.items.map((it) => (
+                    <SelectItem key={it} value={it} className="text-sm rounded-lg focus:bg-white/10 focus:text-white">{it}</SelectItem>
+                  ))}
+                </SelectGroup>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
-        {/* Output */}
-        <div className="glass-card rounded-3xl p-7 flex flex-col" data-testid="draft-output">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif text-2xl text-[#FFFFF0]">Draft Output</h3>
-            {result && (
-              <div className="flex items-center gap-3">
-                <button onClick={copy} data-testid="copy-draft-btn" className="text-zinc-400 hover:text-[#D4AF37]" title="Copy"><Copy className="w-4 h-4" /></button>
-                <button onClick={download} data-testid="download-draft-btn" className="text-zinc-400 hover:text-[#D4AF37]" title="Download"><Download className="w-4 h-4" /></button>
-              </div>
-            )}
-          </div>
-          <div className="flex-1 overflow-y-auto min-h-[40vh]">
-            {loading ? (
-              <div className="h-full flex items-center justify-center text-zinc-500 text-sm gap-2">
-                <Loader2 className="w-5 h-5 animate-spin text-[#D4AF37]" /> Composing your {draftType.toLowerCase()}…
-              </div>
-            ) : result ? (
-              <pre className="whitespace-pre-wrap font-sans text-sm text-zinc-200 leading-relaxed" data-testid="draft-text">{result}</pre>
-            ) : (
-              <div className="h-full flex items-center justify-center text-center text-zinc-600 text-sm px-6">
-                Your generated draft will appear here, ready to copy or download.
-              </div>
-            )}
+        <div className="rounded-[24px] border border-[var(--jv-line)] bg-[var(--jv-surface)] focus-within:border-white/15 transition-colors">
+          <textarea
+            value={details}
+            onChange={(e) => setDetails(e.target.value)}
+            data-testid="draft-details"
+            rows={6}
+            placeholder="Describe the parties, facts, court and grounds. e.g. Anticipatory bail for accused in FIR No. 123/2026 u/s 420 BNS, Sessions Court Delhi…"
+            className="block w-full bg-transparent resize-none outline-none text-[16px] leading-6 text-[var(--jv-text)] placeholder:text-[#7D7970] px-4 pt-4 pb-2"
+          />
+          <div className="flex items-center justify-between px-2.5 pb-2.5">
+            <LanguagePill value={language} onChange={setLanguage} />
+            <button
+              onClick={generate}
+              disabled={loading}
+              data-testid="generate-draft-btn"
+              className="h-9 rounded-full bg-[#D4AF37] text-[#1E1D1B] disabled:opacity-50 px-4 text-[14px] font-semibold flex items-center gap-2 transition-opacity"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              {loading ? "Drafting…" : "Generate"}
+            </button>
           </div>
         </div>
       </div>
 
-      <Disclaimer className="mt-6 justify-center" />
+      {(loading || result) && (
+        <div className="mt-8 rounded-2xl border border-[var(--jv-line)] bg-[var(--jv-surface)] overflow-hidden jv-in" data-testid="draft-output">
+          <div className="flex items-center justify-between px-4 h-12 border-b border-[var(--jv-line)]">
+            <div className="flex items-center gap-2 text-[14px] font-medium min-w-0">
+              <FileText className="w-4 h-4 text-[var(--jv-muted)] shrink-0" />
+              <span className="truncate">{draftType}</span>
+            </div>
+            {result && (
+              <div className="flex items-center gap-1">
+                <button onClick={copy} data-testid="copy-draft-btn" className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--jv-muted)] hover:text-white hover:bg-white/5" title="Copy"><Copy className="w-4 h-4" /></button>
+                <button onClick={download} data-testid="download-draft-btn" className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--jv-muted)] hover:text-white hover:bg-white/5" title="Download"><Download className="w-4 h-4" /></button>
+              </div>
+            )}
+          </div>
+          <div className="p-4 sm:p-5">
+            {loading ? (
+              <div className="flex items-center gap-3 text-[14px] text-[var(--jv-muted)] py-6">
+                <Mark className="w-7 h-7 jv-thinking" /> Composing your {draftType.toLowerCase()}…
+              </div>
+            ) : (
+              <div data-testid="draft-text"><Markdown text={result} /></div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <p className="text-center text-[11.5px] text-[#7D7970] mt-6" data-testid="legal-disclaimer">
+        AI can make mistakes. For research only, not legal advice.
+      </p>
     </div>
   );
 }
